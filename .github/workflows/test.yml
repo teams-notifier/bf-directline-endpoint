@@ -1,0 +1,33 @@
+name: "Tests"
+
+on:
+  pull_request:
+  workflow_call:
+  push:
+    branches:
+      - master
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: "Test the OCI image"
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Build image
+        run: docker build -t app:test .
+
+      # Run inside the image so the suite sees the exact dependency set that ships.
+      - name: Run tests
+        run: >-
+          docker run --rm -v "$PWD":/src:ro -w /src
+          -e PYTHONDONTWRITEBYTECODE=1 -e VERSION=0.0.0-test
+          --entrypoint sh app:test
+          -c 'pip install -q --user --break-system-packages -r requirements-dev.txt
+          && python -m pytest -p no:cacheprovider'

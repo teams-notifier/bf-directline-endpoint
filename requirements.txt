@@ -1,4 +1,5 @@
-botbuilder-integration-aiohttp>=4.16.1
+botbuilder-integration-aiohttp>=4.17.0
+aiohttp>=3.14.4
 python-dotenv
 asyncpg
 httpx

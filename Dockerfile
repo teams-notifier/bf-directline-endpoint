@@ -1,4 +1,4 @@
-FROM python:slim-bookworm
+FROM python:3.15-slim-trixie
 
 ARG VERSION
 ARG SEMVER_CORE
@@ -29,7 +29,6 @@ COPY requirements.txt /app/
 
 RUN set -e \
     && pip install --no-cache-dir -r /app/requirements.txt --break-system-packages \
-    && pip install aiohttp==3.10.11 --break-system-packages \
     && opentelemetry-bootstrap -a install
 
 COPY --chown=app:app . /app/

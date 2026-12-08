@@ -73,3 +73,13 @@ Now it has been published, it can take a bit for the app to show up on Teams Adm
 
 
 NOTE: You'll need to revalidate every time you publish an update of the app (icon, description, commands etc...)
+
+## Tests
+
+The suite runs inside the built image, so it sees the dependency set that ships (same as CI):
+
+```bash
+docker build -t app:test .
+docker run --rm -v "$PWD":/src:ro -w /src -e VERSION=0.0.0-test --entrypoint sh app:test \
+  -c 'pip install -q --user --break-system-packages -r requirements-dev.txt && python -m pytest -p no:cacheprovider'
+```

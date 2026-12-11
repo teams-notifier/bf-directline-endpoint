@@ -1,5 +1,6 @@
 #!/usr/bin/env python
 import asyncio
+import contextlib
 import logging
 import os
 import sys
@@ -150,7 +151,8 @@ async def periodic_task(app):
     yield
 
     task.cancel()
-    await task
+    with contextlib.suppress(asyncio.CancelledError):
+        await task
 
 
 async def init_helpers(app: web.Application):
@@ -169,7 +171,7 @@ async def init_helpers(app: web.Application):
 
     yield
 
-    app["helpers"].db.close()
+    await app["helpers"].db.close()
 
 
 APP = web.Application(middlewares=[aiohttp_error_middleware])

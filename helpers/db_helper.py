@@ -62,6 +62,11 @@ class DBHelper:
                 raise RuntimeError("could not create database connection pool")
         return self._pool
 
+    async def close(self) -> None:
+        if self._pool is not None:
+            await self._pool.close()
+            self._pool = None
+
     async def acquire(self) -> asyncpg.pool.PoolAcquireContext:
         return (await self.pool()).acquire()
 
